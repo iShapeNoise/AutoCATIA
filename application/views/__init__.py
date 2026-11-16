@@ -12,3 +12,4 @@ from application.views.htmx import drawing_htmx
 from application.views.htmx import product_htmx
 from application.views.htmx import document_queries
 from application.views.htmx.drawing_htmx import load_pages
+from application.views.htmx.drawing_htmx import auto_drawings

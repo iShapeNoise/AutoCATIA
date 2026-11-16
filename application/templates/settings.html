@@ -367,6 +367,69 @@
                               </div>
                           </div>
                       </div>
+                      <!-- Third Row: B.O.M. Columns -->
+                      <div class="row mt-3">
+                          <div class="col-12">
+                              <div class="border border-secondary rounded p-3 mb-3 bg-dark bg-opacity-50">
+                                  <h5>{{ lang_manager.t('bom', 'B.O.M. (Stückliste)') }}</h5>
+                                  <p class="text-muted small">{{ lang_manager.t('bom_desc', 'Select columns to include when creating a new B.O.M.') }}</p>
+                                  <div class="row">
+                                      {% set bom_columns = [
+                                          'pos', 'quantity', 'title', 'part_number',
+                                          'part_number_2', 'material', 'description', 'keywords',
+                                          'category', 'status', 'mass', 'rev', 'comment',
+                                          'custom', 'date', 'created_by', 'subject',
+                                          'last_saved_by', 'last_modified_time', 'checked_by',
+                                          'project', 'manager', 'company', 'hyperlink_base',
+                                          'base_unit', 'base_quantity', 'object_quantity',
+                                          'bom_structure'
+                                      ] %}
+                                      {% for column in bom_columns %}
+                                          <div class="col-md-3 mb-2">
+                                              <div class="form-check">
+                                                  <input class="form-check-input" type="checkbox"
+                                                         name="bom_columns"
+                                                         value="{{ column }}"
+                                                         id="col_{{ column }}"
+                                                         {% if settings.bom and settings.bom.get('columns', {}).get(column, false) %}checked{% endif %}>
+                                                  <label class="form-check-label" for="col_{{ column }}">
+                                                      {{ lang_manager.t('bom_columns.' + column, column|replace('_', ' ')|title) }}
+                                                  </label>
+                                              </div>
+                                          </div>
+                                      {% endfor %}
+                                  </div>
+                                  <div class="row mb-3">
+                                      <div class="col-md-6">
+                                          <label class="form-label">{{ lang_manager.t('pages.settings.bom_sheet_size', 'Sheet Size') }}</label>
+                                          <div class="form-check form-switch">
+                                              <input class="form-check-input" type="radio" name="bom_sheet_size" value="A4"
+                                                     id="bom_size_a4" {% if settings.bom.get('sheet_size', 'A4') == 'A4' %}checked{% endif %}>
+                                              <label class="form-check-label" for="bom_size_a4">A4</label>
+                                          </div>
+                                          <div class="form-check form-switch">
+                                              <input class="form-check-input" type="radio" name="bom_sheet_size" value="A3"
+                                                     id="bom_size_a3" {% if settings.bom.get('sheet_size') == 'A3' %}checked{% endif %}>
+                                              <label class="form-check-label" for="bom_size_a3">A3</label>
+                                          </div>
+                                      </div>
+                                      <div class="col-md-6">
+                                          <label class="form-label">{{ lang_manager.t('pages.settings.bom_sheet_orientation', 'Orientation') }}</label>
+                                          <div class="form-check form-switch">
+                                              <input class="form-check-input" type="radio" name="bom_sheet_orientation" value="portrait"
+                                                     id="bom_orient_portrait" {% if settings.bom.get('sheet_orientation', 'portrait') == 'portrait' %}checked{% endif %}>
+                                              <label class="form-check-label" for="bom_orient_portrait">{{ lang_manager.t('pages.settings.portrait', 'Portrait') }}</label>
+                                          </div>
+                                          <div class="form-check form-switch">
+                                              <input class="form-check-input" type="radio" name="bom_sheet_orientation" value="landscape"
+                                                     id="bom_orient_landscape" {% if settings.bom.get('sheet_orientation') == 'landscape' %}checked{% endif %}>
+                                              <label class="form-check-label" for="bom_orient_landscape">{{ lang_manager.t('pages.settings.landscape', 'Landscape') }}</label>
+                                          </div>
+                                      </div>
+                                  </div>
+                              </div>
+                          </div>
+                      </div>
                   </div>
               </div>
           </div>

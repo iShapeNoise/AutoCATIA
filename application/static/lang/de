@@ -14,6 +14,18 @@
       "subtitle": "Automatisierung Ihres Workflows in Catia v5",
       "notice": "Bitte stellen Sie sicher, dass Catia v5 bereits läuft, bevor Sie fortfahren."
     },
+    "documents": {
+      "title": "Dokumente",
+      "refresh_notice": "Bitte aktualisieren Sie die Seite vor dem Speichern, um den aktuellen Dokumentenstatus zu erhalten. Mit Vorsicht verwenden!",
+      "total_documents": "Dokumente gesamt",
+      "not_saved": "Nicht gespeichert",
+      "refresh": "Aktualisieren",
+      "filename": "Dateiname",
+      "path": "Pfad",
+      "saved": "Gespeichert",
+      "save": "Speichern",
+      "save_all": "Alle speichern"
+    },
     "part": {
       "new_part": "Neues Teil",
       "edit_part": "Teil bearbeiten",
@@ -46,7 +58,7 @@
       "no_product_opened": "Kein Produkt in CATIA",
       "please_choose_product": "Wähle ein Produkt",
       "select_product": "Wähle Produkt",
-      "document_type_product": "Baugruppe"  
+      "document_type_product": "Baugruppe"
     },
     "drawing": {
       "new": "Neue Zeichnung",
@@ -113,7 +125,18 @@
       "bom_not_exists": "Keine Stückliste für dieses Produkt vorhanden",
       "add_edit_bom": "Stückliste hinzufügen/bearbeiten",
       "bom_created": "Stückliste erfolgreich erstellt",
-      "bom_create_error": "Stückliste konnte nicht erstellt werden"
+      "bom_create_error": "Stückliste konnte nicht erstellt werden",
+      "auto_drawings": "Auto-Zeichnungen",
+      "layout_json": "Layout (JSON)",
+      "save_layout": "Layout speichern",
+      "layout_saved": "Layout gespeichert in userdata/layout.json",
+      "active_param_name": "Aktiv-Parameter Name",
+      "output_directory": "Ausgabeverzeichnis",
+      "generate_drawing": "Zeichnung erzeugen",
+      "select_drawing": "Zeichnung wählen",
+      "no_drawings": "Keine Zeichnungen gefunden",
+      "analyze_drawing": "Zeichnung analysieren",
+      "load_layout": "Layout laden"
     },
       "tools": {
       "symbol_from_image": "Symbolskript vom Bild",

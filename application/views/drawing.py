@@ -1,4 +1,5 @@
 from pathlib import Path
+import json
 from flask import render_template
 from application import app
 from application.views.view_wrappers import catia_v5_required
@@ -14,6 +15,23 @@ def drawing():
         'drawing.html',
     )
 
+
+@app.route('/drawing/auto_drawings')
+@catia_v5_required
+def drawing_auto_drawings():
+    from application.pycatia_scripts.drawing.auto_drawings import load_layout_or_default
+    from application.pycatia_scripts.product.edit_product import check_open_products
+    from application.pycatia_scripts.drawing.add_page import check_open_drawings
+
+    open_products = check_open_products()
+    open_drawings = check_open_drawings()
+
+    return render_template(
+        'drawing_auto_drawings.html',
+        open_products=open_products,
+        open_drawings=open_drawings,
+        layout_json=json.dumps(load_layout_or_default(), indent=4, ensure_ascii=False),
+    )
 
 @app.route('/drawing/new_drawing')
 @catia_v5_required
@@ -52,10 +70,10 @@ def drawing_add_page():
     settings_data = load_settings()
 
     return render_template('drawing_add_page.html',
-                         open_drawings=open_drawings,
-                         sheets=sheets,
-                         selected_drawing=selected_drawing,
-                         settings=settings_data)
+                           open_drawings=open_drawings,
+                           sheets=sheets,
+                           selected_drawing=selected_drawing,
+                           settings=settings_data)
 
 
 @app.route('/drawing/edit_page')
@@ -81,10 +99,10 @@ def drawing_edit_page():
     settings_data = load_settings()
 
     return render_template('drawing_edit_page.html',
-                         open_drawings=open_drawings,
-                         sheets=sheets,
-                         selected_drawing=selected_drawing,
-                         settings=settings_data)
+                           open_drawings=open_drawings,
+                           sheets=sheets,
+                           selected_drawing=selected_drawing,
+                           settings=settings_data)
 
 
 @app.route('/drawing/views')

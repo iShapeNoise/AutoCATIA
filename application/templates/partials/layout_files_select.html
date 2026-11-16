@@ -1,0 +1,11 @@
+<!-- {{ self._TemplateReference__context.name }} -->
+<select class="form-select" id="layout_file_select" name="layout_file">
+    {% if layout_files %}
+        <option value="">Choose layout...</option>
+        {% for f in layout_files %}
+            <option value="{{ f }}">{{ f }}</option>
+        {% endfor %}
+    {% else %}
+        <option value="" selected>No layout files found in Output folder</option>
+    {% endif %}
+</select>

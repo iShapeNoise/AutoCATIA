@@ -52,6 +52,11 @@ with app.app_context():
         'url': url_for('drawing'),
         'menu_items': [
             {
+                'url': url_for('drawing_auto_drawings'),
+                'title': 'pages.drawing.auto_drawings',
+                'pull_right': True
+            },
+            {
                 'url': url_for('drawing_new'),
                 'title': 'pages.drawing.new_drawing'
             },
@@ -69,7 +74,7 @@ with app.app_context():
                     }
                 ]
             },
-            {  
+            {
                 'url': url_for('drawing_views'),
                 'title': 'pages.drawing.views',
                 'menu_items': [

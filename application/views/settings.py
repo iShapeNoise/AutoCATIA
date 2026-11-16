@@ -107,18 +107,21 @@ def settings():
 
             # Handle B.O.M. settings
             bom_columns = request.form.getlist('bom_columns')
+            settings_data['bom']['sheet_size'] = request.form.get('bom_sheet_size', 'A4')  
+            settings_data['bom']['sheet_orientation'] = request.form.get('bom_sheet_orientation', 'portrait')
             if 'bom' not in settings_data:
                 settings_data['bom'] = {}
 
             settings_data['bom']['columns'] = {}
             all_bom_columns = [
-                'title', 'created_by', 'subject', 'description',
-                'keywords', 'category', 'status', 'material',
-                'mass', 'part_number', 'rev', 'project',
-                'custom', 'date', 'last_saved_by', 'last_modified_time',
-                'checked_by', 'manager', 'company', 'hyperlink_base',
-                'pos', 'part_number_2', 'quantity', 'object_quantity',
-                'base_unit', 'base_quantity', 'bom_structure', 'comment'
+                'pos', 'quantity', 'title', 'part_number',
+                'part_number_2', 'material', 'description', 'keywords',
+                'category', 'status', 'mass', 'rev', 'comment',
+                'custom', 'date', 'created_by', 'subject',
+                'last_saved_by', 'last_modified_time', 'checked_by',
+                'project', 'manager', 'company', 'hyperlink_base',
+                'base_unit', 'base_quantity', 'object_quantity',
+                'bom_structure'
             ]
 
             for column in all_bom_columns:
@@ -159,10 +162,10 @@ def settings():
     user_attributes = settings_data.get('user_attributes', {})
 
     return render_template('settings.html',
-                         current_logo=current_logo,
-                         current_projection_method=current_projection_method,
-                         available_logos=available_logos,
-                         drawing_template=drawing_template,
-                         default_attributes=default_attributes,
-                         user_attributes=user_attributes,
-                         settings=settings_data)
+                           current_logo=current_logo,
+                           current_projection_method=current_projection_method,
+                           available_logos=available_logos,
+                           drawing_template=drawing_template,
+                           default_attributes=default_attributes,
+                           user_attributes=user_attributes,
+                           settings=settings_data)

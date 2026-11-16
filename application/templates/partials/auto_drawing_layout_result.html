@@ -1,0 +1,7 @@
+<!-- {{ self._TemplateReference__context.name }} -->
+<label for="layout_json" class="form-label">
+    {{ lang_manager.t('pages.drawing.layout_json', 'Layout (JSON)') }}
+</label>
+<textarea class="form-control font-monospace" id="layout_json" name="layout_json"
+          rows="20">{{ layout_text }}</textarea>
+<pre class="mt-2 p-2 border border-secondary text-info small">{{ report }}</pre>

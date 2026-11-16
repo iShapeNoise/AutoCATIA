@@ -1,0 +1,12 @@
+
+<select class="form-select" id="layout_file_select" name="layout_file"
+        {% if not layout_files %}disabled{% endif %}>
+    {% if layout_files %}
+        <option value="">Select layout file...</option>
+        {% for f in layout_files %}
+            <option value="{{ f }}" {% if f == selected_product ~ '-layout.json' %}selected{% endif %}>{{ f }}</option>
+        {% endfor %}
+    {% else %}
+        <option value="">No layout files found in Output folder</option>
+    {% endif %}
+</select>

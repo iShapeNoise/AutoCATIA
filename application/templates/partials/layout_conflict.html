@@ -1,0 +1,23 @@
+<div class="alert alert-warning p-3">
+    <strong>File exists:</strong> {{ filename }}<br>
+    Overwrite, save a copy, or cancel?
+    <div class="btn-group mt-2" role="group">
+        <button type="button" class="btn btn-sm btn-danger"
+                hx-post="/htmx/drawing/save_layout"
+                hx-vals='{"action": "overwrite"}'
+                hx-include="#layout_json, #formTargetDirectory, #product_select"
+                hx-target="#auto_drawings_message"
+                hx-swap="innerHTML">Overwrite</button>
+        <button type="button" class="btn btn-sm btn-secondary"
+                hx-post="/htmx/drawing/save_layout"
+                hx-vals='{"action": "copy"}'
+                hx-include="#layout_json, #formTargetDirectory, #product_select"
+                hx-target="#auto_drawings_message"
+                hx-swap="innerHTML">Copy</button>
+        <button type="button" class="btn btn-sm btn-outline-light"
+                hx-post="/htmx/drawing/save_layout"
+                hx-vals='{"action": "cancel"}'
+                hx-target="#auto_drawings_message"
+                hx-swap="innerHTML">Cancel</button>
+    </div>
+</div>

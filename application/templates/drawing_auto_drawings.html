@@ -1,0 +1,496 @@
+{% extends 'base.html' %}
+{% block content %}
+    {{ render_menu('drawing')|safe }}
+
+    <div class="mt-3 border border-secondary rounded p-3 mb-3 bg-dark bg-opacity-50">
+        <h4 class="text-white border-bottom border-white pb-1 mb-3">
+            {{ lang_manager.t('pages.drawing.auto_drawings', 'Auto Drawings') }}
+        </h4>
+
+        <!-- ── 1. Product selection ─────────────────────────── -->
+        <div class="mb-3">
+            <label for="product_select" class="form-label">
+                {{ lang_manager.t('pages.drawing.select_product', 'Select Product') }}
+            </label>
+            <select class="form-select" id="product_select" name="selected_product">
+                {% if open_products %}
+                    {% if open_products|length == 1 %}
+                        {% for product in open_products %}
+                            <option value="{{ product }}" selected>{{ product }}</option>
+                        {% endfor %}
+                    {% else %}
+                        <option value="">Please select a product...</option>
+                        {% for product in open_products %}
+                            <option value="{{ product }}">{{ product }}</option>
+                        {% endfor %}
+                    {% endif %}
+                {% else %}
+                    <option value="">No products found</option>
+                {% endif %}
+            </select>
+        </div>
+
+        <!-- ── 2. Ausgabeverzeichnis (autofilled, editable) ──── -->
+        <div class="mb-3">
+            <label for="formTargetDirectory" class="form-label">
+                {{ lang_manager.t('pages.drawing.output_directory', 'Ausgabeverzeichnis') }}
+            </label>
+            <div id="document_path"
+                 hx-get="/htmx/document/path"
+                 hx-target="#document_path"
+                 hx-swap="innerHTML"
+                 hx-trigger="load">
+            </div>
+        </div>
+
+        <!-- ── 3. Template file (Katalog) + Analyze ────────────── -->
+        <div class="mb-3">
+            <label for="template_path" class="form-label">
+                {{ lang_manager.t('pages.drawing.template_file', 'Drawing Template (Katalog)') }}
+            </label>
+            <div class="row g-2">
+                <div class="col-md-9" id="template_path_container">
+                    <input name="template_path" type="text" class="form-control"
+                           id="template_path" readonly
+                           placeholder="Browse for a .CATDrawing template...">
+                </div>
+                <div class="col-md-3">
+                    <button type="button"
+                            class="btn btn-dark btn-sm border-white p-1 m-1 rounded-1 w-100"
+                            hx-get="/htmx/drawing/browse_template"
+                            hx-target="#template_path_container"
+                            hx-swap="beforeend">
+                        {{ lang_manager.t('pages.drawing.browse', 'Browse…') }}
+                    </button>
+                </div>
+                <div class="col-md-3">
+                    <button type="button"
+                            class="btn btn-dark btn-sm border-white p-1 m-1 rounded-1 w-100"
+                            hx-post="/htmx/drawing/analyze_layout"
+                            hx-include="#template_path"
+                            hx-target="#layout_json"
+                            hx-swap="outerHTML"
+                            hx-target-4xx="#auto_drawings_message"
+                            hx-target-5xx="#auto_drawings_message">
+                        {{ lang_manager.t('pages.drawing.analyze_drawing', 'Analyze Drawing') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── 4. Layout editor: hidden JSON + sectioned table ── -->
+        <div class="mb-3">
+            <label class="form-label">
+                {{ lang_manager.t('pages.drawing.layout_editor', 'Layout Editor') }}
+            </label>
+            <textarea class="form-control font-monospace d-none"
+                      id="layout_json"
+                      name="layout_json"
+                      rows="1">{{ layout_json }}</textarea>
+            <div id="layout_table" class="table-responsive border border-secondary rounded"
+                 style="max-height:400px; overflow-y:auto;"></div>
+        </div>
+
+        <script>
+        function renderLayoutTable() {
+            const ta  = document.getElementById('layout_json');
+            const box = document.getElementById('layout_table');
+            if (!ta || !box) return;
+            let layout;
+            try { layout = JSON.parse(ta.value || '{}'); }
+            catch (e) {
+                box.innerHTML = '<div class="alert alert-warning m-2 mb-0">'
+                              + 'Layout JSON is not valid — fix the hidden textarea.</div>';
+                return;
+            }
+            let html = '';
+            const inp = (v, ph='') =>
+                '<input class="form-control form-control-sm" value="'
+                + String(v ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;')
+                + '" placeholder="' + ph + '">';
+            const num = v => inp(v).replace('form-control','form-control text-end');
+
+            /* ── Parameters section ─────────────────────────── */
+            html += '<div class="p-2"><strong>Parameters</strong>'
+                  + '<table class="table table-dark table-striped table-hover table-sm mb-0">'
+                  + '<thead class="sticky-top"><tr>'
+                  + '<th style="width:40%">Name</th><th>Value</th>'
+                  + '</tr></thead><tbody>';
+            for (const [k, v] of Object.entries(layout.parameters || {})) {
+                html += '<tr data-sec="param" data-key="' + k + '">'
+                      + '<td>' + k + '</td>'
+                      + '<td>' + inp(v) + '</td></tr>';
+            }
+            html += '</tbody></table></div>';
+
+            /* ── One section per sheet ──────────────────────── */
+            (layout.sheets || []).forEach((sheet, si) => {
+                html += '<div class="p-2 border-top border-secondary">'
+                      + '<strong>Sheet: ' + sheet.name + '</strong>'
+                      + '<div class="row g-2 mt-1 mb-2">'
+                      + '<div class="col-md-6"><label class="small">Name</label>'
+                      +   '<input class="form-control form-control-sm" data-sec="sheet-name"'
+                      +   ' data-sheet="' + si + '" value="' + sheet.name + '"></div>'
+                      + '<div class="col-md-6"><label class="small">Format</label>'
+                      +   inp(sheet.format || 'A3', 'A3')
+                      +   '</div></div>';
+
+                /* Views */
+                html += '<table class="table table-dark table-striped table-sm">'
+                      + '<thead><tr><th>View</th><th>Type</th><th>x</th><th>y</th><th>Scale</th></tr></thead><tbody>';
+                (sheet.views || []).forEach((v, vi) => {
+                    html += '<tr data-sec="view" data-sheet="' + si + '" data-idx="' + vi + '">'
+                          + '<td>' + inp(v.name) + '</td>'
+                          + '<td>' + inp(v.type) + '</td>'
+                          + '<td>' + num(v.x) + '</td>'
+                          + '<td>' + num(v.y) + '</td>'
+                          + '<td>' + inp(v.scale, '1:1') + '</td></tr>';
+                });
+                html += '</tbody></table>';
+
+                /* Texts */
+                if (sheet.texts && sheet.texts.length) {
+                    html += '<table class="table table-dark table-striped table-sm">'
+                          + '<thead><tr><th>Text</th><th>Content</th><th>x</th><th>y</th></tr></thead><tbody>';
+                    sheet.texts.forEach((t, ti) => {
+                        html += '<tr data-sec="text" data-sheet="' + si + '" data-idx="' + ti + '">'
+                              + '<td>' + inp(t.name) + '</td>'
+                              + '<td>' + inp(t.content) + '</td>'
+                              + '<td>' + num(t.x) + '</td>'
+                              + '<td>' + num(t.y) + '</td></tr>';
+                    });
+                    html += '</tbody></table>';
+                }
+                html += '</div>';
+            });
+            box.innerHTML = html;
+        }
+
+        /* table → JSON before Save / Generate */
+        function syncLayoutJson() {
+            const ta = document.getElementById('layout_json');
+            let layout;
+            try { layout = JSON.parse(ta.value || '{}'); } catch(e) { return; }
+            document.querySelectorAll('#layout_table tr').forEach(tr => {
+                const cells = tr.querySelectorAll('input');
+                const si = +tr.dataset.sheet, idx = +tr.dataset.idx;
+                const sheet = (layout.sheets || [])[si];
+                switch (tr.dataset.sec) {
+                    case 'param':
+                        layout.parameters[tr.dataset.key] = cells[0].value; break;
+                    case 'view':
+                        sheet.views[idx].name  = cells[0].value;
+                        sheet.views[idx].type  = cells[1].value;
+                        sheet.views[idx].x     = parseFloat(cells[2].value) || 0;
+                        sheet.views[idx].y     = parseFloat(cells[3].value) || 0;
+                        sheet.views[idx].scale = cells[4].value; break;
+                    case 'text':
+                        sheet.texts[idx].name    = cells[0].value;
+                        sheet.texts[idx].content = cells[1].value;
+                        sheet.texts[idx].x = parseFloat(cells[2].value) || 0;
+                        sheet.texts[idx].y = parseFloat(cells[3].value) || 0; break;
+                    case 'sheet-name':
+                        sheet.name = cells[0].value; break;
+                }
+            });
+            /* sheet format inputs */
+            document.querySelectorAll('#layout_table [data-sec="sheet-name"]').forEach(el => {
+                layout.sheets[+el.dataset.sheet].name = el.value;
+            });
+            ta.value = JSON.stringify(layout, null, 4);
+        }
+        document.addEventListener('DOMContentLoaded', renderLayoutTable);
+        renderLayoutTable();
+        </script>
+
+        <!-- ── 5. Layout file picker + Update / Load ─────────── -->
+        <div class="mb-3">
+            <label for="layout_file_select" class="form-label">
+                {{ lang_manager.t('pages.drawing.layout_file', 'Layout File') }}
+            </label>
+            <div class="row g-2">
+                <div class="col-md-8">
+                    <div id="layout_files_container"
+                         hx-get="/htmx/drawing/layout_files"
+                         hx-target="#layout_files_container"
+                         hx-swap="innerHTML"
+                         hx-trigger="load delay:300ms, change from:#product_select"
+                         hx-include="#formTargetDirectory, #product_select">
+                        <select class="form-select" id="layout_file_select" name="layout_file" disabled>
+                            <option value="">No layout files found in Output folder</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <button type="button"
+                            class="btn btn-dark btn-sm border-white p-1 m-1 rounded-1 w-100"
+                            hx-get="/htmx/drawing/layout_files"
+                            hx-target="#layout_files_container"
+                            hx-swap="innerHTML"
+                            hx-include="#formTargetDirectory, #product_select">
+                        {{ lang_manager.t('pages.drawing.update_layouts', 'Update') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── 6. Active-Parameter name ───────────────────────── -->
+        <div class="mb-3">
+            <label for="active_param_name" class="form-label">
+                {{ lang_manager.t('pages.drawing.active_param_name', 'Active Parameter Name') }}
+            </label>
+            <input class="form-control" type="text"
+                   id="active_param_name" name="active_param_name"
+                   value="Aktiv" placeholder="Aktiv">
+        </div>
+
+        <!-- ── 7. Buttons ─────────────────────────────────────── -->
+        <div class="row g-2">
+            <div class="col-md-4">
+                <button type="button"
+                        class="btn btn-dark btn-sm border-white p-1 m-1 rounded-1 w-100"
+                        hx-post="/htmx/drawing/load_layout"
+                        hx-include="#formTargetDirectory, #layout_file_select"
+                        hx-target="#layout_json"
+                        hx-swap="outerHTML"
+                        hx-target-error="#auto_drawings_message">
+                    {{ lang_manager.t('pages.drawing.load_layout', 'Load Layout') }}
+                </button>
+            </div>
+            <div class="col-md-4">
+                <button type="button"
+                        class="btn btn-dark btn-sm border-white p-1 m-1 rounded-1 w-100"
+                        hx-post="/htmx/drawing/save_layout"
+                        hx-include="#product_select, #formTargetDirectory, #layout_json"
+                        hx-target="#auto_drawings_message"
+                        hx-swap="innerHTML"
+                        hx-on::before-request="syncLayoutJson()">
+                    {{ lang_manager.t('pages.drawing.save_layout', 'Save Layout') }}
+                </button>
+            </div>
+            <div class="col-md-4">
+                <button type="button"
+                        class="btn btn-dark btn-sm border-white p-1 m-1 rounded-1 w-100"
+                        hx-post="/htmx/drawing/generate"
+                        hx-include="#product_select, #formTargetDirectory, #active_param_name, #layout_json"
+                        hx-target="#auto_drawings_message"
+                        hx-swap="innerHTML"
+                        hx-on::before-request="syncLayoutJson()">
+                    {{ lang_manager.t('pages.drawing.generate_drawing', 'Generate Drawing') }}
+                </button>
+            </div>
+        </div>
+
+        <!-- ── 8. Message area ────────────────────────────────── -->
+        <div id="auto_drawings_message" class="mt-3"></div>
+    </div>
+    <script>
+    // ── Helpers ───────────────────────────────────────────────────
+    function esc(s) {
+        return String(s ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function getLayout() {
+        const ta = document.getElementById('layout_json');
+        if (!ta) return null;
+        const raw = ta.value.trim();
+        if (!raw) return null;
+        try {
+            return JSON.parse(raw);
+        } catch (e) {
+            console.error('layout_json is not valid JSON:', e);
+            return null;
+        }
+    }
+
+    // ── Render: JSON → sectioned editable table ─────────────────
+    function renderLayoutTable() {
+        const container = document.getElementById('layout_table');
+        if (!container) return;
+
+        const layout = getLayout();
+        if (!layout) {
+            container.innerHTML =
+                '<p class="text-muted m-0 p-2">No layout loaded. Press "Analyze Drawing" or "Load Layout".</p>';
+            return;
+        }
+
+        let html = '<table class="table table-dark table-striped table-hover mb-0">'
+                 + '<thead class="sticky-top">'
+                 + '<tr><th style="width:25%;">Section</th>'
+                 + '<th style="width:30%;">Field</th>'
+                 + '<th>Value</th></tr>'
+                 + '</thead><tbody>';
+
+        // ── Section 1: Parameters ────────────────────────────
+        const params = layout['parameters'] || {};
+        if (Object.keys(params).length) {
+            html += '<tr class="table-primary text-dark"><td colspan="3">'
+                  + '<strong>Parameters</strong></td></tr>';
+            Object.keys(params).forEach(function (k) {
+                html += '<tr>'
+                      + '<td class="text-muted">parameters</td>'
+                      + '<td>' + esc(k) + '</td>'
+                      + '<td><input class="form-control form-control-sm" '
+                      + 'data-param-key="' + esc(k) + '" '
+                      + 'value="' + esc(params[k]) + '"></td>'
+                      + '</tr>';
+            });
+        }
+
+        // ── Sections: one per sheet ──────────────────────────
+        const sheets = layout['sheets'] || [];
+        sheets.forEach(function (sheet, si) {
+            const sname = sheet['name'] || ('Sheet_' + si);
+            html += '<tr class="table-primary text-dark"><td colspan="3">'
+                  + '<strong>Sheet: ' + esc(sname) + '</strong></td></tr>';
+
+            // sheet name (editable) + format (read-only display)
+            html += '<tr><td class="text-muted">' + esc(sname) + '</td>'
+                  + '<td>name</td>'
+                  + '<td><input class="form-control form-control-sm" '
+                  + 'data-sheet="' + si + '" data-idx="name" '
+                  + 'value="' + esc(sname) + '"></td></tr>';
+            html += '<tr><td class="text-muted">' + esc(sname) + '</td>'
+                  + '<td>format</td>'
+                  + '<td><input class="form-control form-control-sm" '
+                  + 'data-sheet="' + si + '" data-idx="format" '
+                  + 'value="' + esc(sheet['format'] || '') + '"></td></tr>';
+
+            // Views sub-table
+            const views = sheet['views'] || [];
+            if (views.length) {
+                html += '<tr class="table-secondary text-dark"><td colspan="3">'
+                      + '<em>Views</em></td></tr>';
+                html += '<tr><td></td><td colspan="2">'
+                      + '<table class="table table-dark table-sm mb-0">'
+                      + '<thead><tr>'
+                      + '<th style="width:30%;">Name</th><th>Type</th>'
+                      + '<th>x</th><th>y</th><th>scale</th>'
+                      + '</tr></thead><tbody>';
+                views.forEach(function (v, vi) {
+                    html += '<tr>'
+                          + '<td><input class="form-control form-control-sm" '
+                          + 'data-sheet="' + si + '" data-view-idx="' + vi + '" data-idx="name" '
+                          + 'value="' + esc(v['name']) + '"></td>'
+                          + '<td>' + esc(v['type'] || '') + '</td>'
+                          + '<td><input class="form-control form-control-sm" style="width:70px;" '
+                          + 'data-sheet="' + si + '" data-view-idx="' + vi + '" data-idx="x" '
+                          + 'value="' + esc(v['x'] ?? '') + '"></td>'
+                          + '<td><input class="form-control form-control-sm" style="width:70px;" '
+                          + 'data-sheet="' + si + '" data-view-idx="' + vi + '" data-idx="y" '
+                          + 'value="' + esc(v['y'] ?? '') + '"></td>'
+                          + '<td><input class="form-control form-control-sm" style="width:70px;" '
+                          + 'data-sheet="' + si + '" data-view-idx="' + vi + '" data-idx="scale" '
+                          + 'value="' + esc(v['scale'] ?? '') + '"></td>'
+                          + '</tr>';
+                });
+                html += '</tbody></table></td></tr>';
+            }
+
+            // Texts sub-table
+            const texts = sheet['texts'] || [];
+            if (texts.length) {
+                html += '<tr class="table-secondary text-dark"><td colspan="3">'
+                      + '<em>Texts</em></td></tr>';
+                html += '<tr><td></td><td colspan="2">'
+                      + '<table class="table table-dark table-sm mb-0">'
+                      + '<thead><tr>'
+                      + '<th style="width:30%;">Name</th><th>Content</th>'
+                      + '<th>x</th><th>y</th>'
+                      + '</tr></thead><tbody>';
+                texts.forEach(function (t, ti) {
+                    html += '<tr>'
+                          + '<td>' + esc(t['name'] || '') + '</td>'
+                          + '<td><input class="form-control form-control-sm" '
+                          + 'data-sheet="' + si + '" data-text-idx="' + ti + '" data-idx="text" '
+                          + 'value="' + esc(t['text'] ?? '') + '"></td>'
+                          + '<td><input class="form-control form-control-sm" style="width:70px;" '
+                          + 'data-sheet="' + si + '" data-text-idx="' + ti + '" data-idx="x" '
+                          + 'value="' + esc(t['x'] ?? '') + '"></td>'
+                          + '<td><input class="form-control form-control-sm" style="width:70px;" '
+                          + 'data-sheet="' + si + '" data-text-idx="' + ti + '" data-idx="y" '
+                          + 'value="' + esc(t['y'] ?? '') + '"></td>'
+                          + '</tr>';
+                });
+                html += '</tbody></table></td></tr>';
+            }
+        });
+
+        html += '</tbody></table>';
+        container.innerHTML = html;
+    }
+
+    // Small input-cell helper for view/text rows
+    function _inp(kind, attr, si, i, val) {
+        const a = (kind === 'v')
+            ? 'data-view-attr="' + attr + '" data-sheet="' + si + '" data-idx="' + i + '"'
+            : 'data-text-attr="' + attr + '" data-sheet="' + si + '" data-idx="' + i + '"';
+        return '<td><input class="form-control form-control-sm" ' + a
+             + ' value="' + esc(val ?? '') + '"></td>';
+    }
+
+    // ── Sync: table → JSON ───────────────────────────────────────
+    function syncLayoutJson() {
+        const layout = getLayout();
+        if (!layout) return;
+
+        // parameters
+        document.querySelectorAll('[data-param-key]').forEach(function (el) {
+            if (!layout['parameters']) layout['parameters'] = {};
+            layout['parameters'][el.dataset.paramKey] = el.value;
+        });
+
+        // sheet name + scalar attrs
+        document.querySelectorAll('[data-sheet-name]').forEach(function (el) {
+            const s = (layout['sheets'] || [])[+el.dataset.sheetName];
+            if (s) s['name'] = el.value;
+        });
+        document.querySelectorAll('[data-sheet-attr]').forEach(function (el) {
+            const s = (layout['sheets'] || [])[+el.dataset.sheet];
+            if (s) s[el.dataset.sheetAttr] = el.value;
+        });
+
+        // views
+        document.querySelectorAll('[data-view-attr]').forEach(function (el) {
+            const s = (layout['sheets'] || [])[+el.dataset.sheet];
+            const v = s && (s['views'] || [])[+el.dataset.idx];
+            if (v) v[el.dataset.viewAttr] = el.value;
+        });
+
+        // texts
+        document.querySelectorAll('[data-text-attr]').forEach(function (el) {
+            const s = (layout['sheets'] || [])[+el.dataset.sheet];
+            const t = s && (s['texts'] || [])[+el.dataset.idx];
+            if (t) t[el.dataset.textAttr] = el.value;
+        });
+
+        document.getElementById('layout_json').value =
+            JSON.stringify(layout, null, 2);
+    }
+
+    // ── Wire-up ──────────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', function () {
+        // initial render (route-prefilled layout_json)
+        renderLayoutTable();
+
+        // sync table → JSON before Save Layout / Generate Drawing
+        ['save_layout_btn', 'generate_drawing_btn'].forEach(function (id) {
+            const b = document.getElementById(id);
+            if (b) b.addEventListener('htmx:beforeRequest', syncLayoutJson);
+        });
+    });
+
+    // Re-render the table every time #layout_json is swapped in by HTMX
+    // (Load Layout / Analyze Drawing both target it with outerHTML)
+    document.body.addEventListener('htmx:afterSwap', function (e) {
+        if (e.detail.target && e.detail.target.id === 'layout_json') {
+            renderLayoutTable();
+        }
+    });
+</script>
+{% endblock %}

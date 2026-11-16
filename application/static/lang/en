@@ -14,6 +14,18 @@
       "subtitle": "Automating your workflow in Catia v5",
       "notice": "Please make sure Catia v5 is already running, before continue."
     },
+    "documents": {
+      "title": "Documents",
+      "refresh_notice": "Before saving please refresh the page to get the latest document status. Please use with caution!",
+      "total_documents": "Total Documents",
+      "not_saved": "Not Saved",
+      "refresh": "Refresh",
+      "filename": "Filename",
+      "path": "Path",
+      "saved": "Saved",
+      "save": "Save",
+      "save_all": "Save All"
+    },
     "part": {
       "new_part": "New Part",
       "edit_part": "Edit Part",
@@ -111,7 +123,18 @@
       "bom_not_exists": "No B.O.M. exists for this product",
       "add_edit_bom": "Add/Edit B.O.M.",
       "bom_created": "B.O.M. created successfully",
-      "bom_create_error": "Failed to create B.O.M."
+      "bom_create_error": "Failed to create B.O.M.",
+      "auto_drawings": "Auto Drawings",
+      "layout_json": "Layout (JSON)",
+      "save_layout": "Save Layout",
+      "layout_saved": "Layout saved to userdata/layout.json",
+      "active_param_name": "Active-Parameter Name",
+      "output_directory": "Output Directory",
+      "generate_drawing": "Generate Drawing",
+      "select_drawing": "Select Drawing",
+      "no_drawings": "No drawings found",
+      "analyze_drawing": "Analyze Drawing",
+      "load_layout": "Load Layout"
     },
     "tools": {
       "symbol_from_image": "Symbol script from Image",
