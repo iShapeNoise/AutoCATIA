@@ -1,4 +1,5 @@
 @echo off
+<<<<<<< HEAD
 :: Wait for user session to settle after login  
 timeout /t 15 /nobreak >nul  
 
@@ -15,6 +16,10 @@ cd /d "%~dp0"
 
 call env\Scripts\activate.bat
 
+=======
+:: Change directory to the folder where this batch file is located
+cd /d "%~dp0"
+
 :: Set the Flask application variable
 set FLASK_APP=application.py
 
@@ -25,7 +30,10 @@ set FLASK_DEBUG=1
 flask run --debug
 
 :: Pause to see output
+<<<<<<< HEAD
 pause
 
 
 @echo off
+=======
+pause
