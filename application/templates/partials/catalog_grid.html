@@ -1,0 +1,96 @@
+<!-- {{ self._TemplateReference__context.name }} -->
+
+{% if warning %}
+    <div class="alert alert-warning">{{ warning }}</div>
+{% endif %}
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <span class="text-muted small">
+        {{ total }} {{ lang_manager.t('pages.catalog.items_in_catalog', 'items in catalog') }}
+        {% if scan_path %} — {{ scan_path }}{% endif %}
+    </span>
+    {% if current_dir %}
+        <button type="button"
+                class="btn btn-outline-light"
+                style="min-width: 80px; min-height: 48px; font-size: 1.25rem; font-weight: bold;"
+                hx-post="/htmx/catalog/find"
+                hx-target="#catalog_grid"
+                hx-swap="innerHTML"
+                hx-include="#catalog_query"
+                hx-vals='{"current_dir": "{{ parent_dir }}", "page": "1"}'>..</button>
+    {% endif %}
+</div>
+
+<div class="row g-3">
+    {% for s in subdirs %}
+        <div class="col-6 col-md-3 col-lg-2">
+            <div class="card h-100 border-secondary catalog-folder"
+                 style="cursor: pointer;"
+                 hx-post="/htmx/catalog/find"
+                 hx-target="#catalog_grid"
+                 hx-swap="innerHTML"
+                 hx-include="#catalog_query"
+                 hx-vals='{"current_dir": "{{ s.rel }}", "page": "1"}'>
+                <div class="card-img-container text-center">
+                    <img src="{{ url_for('static', filename='images/folder_blue.svg') }}"
+                         class="thumbnail-img"
+                         style="width: {{ cfg.thumbnail_x }}px; height: {{ cfg.thumbnail_y }}px;"
+                         alt="{{ s.name }}">
+                </div>
+                <div class="card-body text-center p-2">
+                    <h6 class="card-title mb-0 text-truncate">{{ s.name }}</h6>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+
+    {% for item in items %}
+        <div class="col-6 col-md-3 col-lg-2">
+            <div class="card h-100 border-secondary catalog-item {% if item.path == selected %}border-primary border-2{% endif %}"
+                 style="cursor: pointer;"
+                 data-path="{{ item.path }}"
+                 onclick="window._catalogSelected = this.dataset.path;
+                          document.querySelectorAll('.catalog-item').forEach(c => c.classList.remove('border-primary','border-2'));
+                          this.classList.add('border-primary','border-2');">
+                <div class="card-img-container text-center">
+                    {% if item.image %}
+                        <img src="{{ url_for('htmx_catalog_thumbnail', path=item.image) }}"
+                             class="thumbnail-img"
+                             style="width: {{ cfg.thumbnail_x }}px; height: {{ cfg.thumbnail_y }}px; object-fit: contain;"
+                             alt="{{ item.name }}">
+                    {% else %}
+                        <img src="{{ url_for('static', filename='images/cad_blue.svg') }}"
+                             class="thumbnail-img"
+                             style="width: {{ cfg.thumbnail_x }}px; height: {{ cfg.thumbnail_y }}px; object-fit: contain;"
+                             alt="{{ item.name }}">
+                    {% endif %}
+                </div>
+                <div class="card-body text-center p-2">
+                    <h6 class="card-title mb-0 text-truncate">{{ item.name }}</h6>
+                    <small class="text-muted">{{ item.type }}</small>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+{% if not subdirs and not items %}
+    <div class="alert alert-warning mt-3">
+        {{ lang_manager.t('pages.catalog.empty', 'No catalog items found.') }}
+        {% if scan_path %} — {{ scan_path }}{% endif %}
+    </div>
+{% endif %}
+
+{% if pages and pages > 1 %}
+    <div class="d-flex justify-content-center gap-2 mt-3">
+        {% for p in range(1, pages + 1) %}
+            <button type="button"
+                    class="btn btn-sm {% if p == page %}btn-primary{% else %}btn-outline-secondary{% endif %}"
+                    hx-post="/htmx/catalog/find"
+                    hx-target="#catalog_grid"
+                    hx-swap="innerHTML"
+                    hx-include="#catalog_query, #catalog_state"
+                    hx-vals='{"page": "{{ p }}", "current_dir": "{{ current_dir }}"}'>{{ p }}</button>
+        {% endfor %}
+    </div>
+{% endif %}

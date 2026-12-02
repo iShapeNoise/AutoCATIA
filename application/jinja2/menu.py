@@ -10,10 +10,18 @@ with app.app_context():
     }
 
     # Documents menu
-    m_dict_documents = {
-        'title': 'menu.documents',
-        'url': url_for('documents'),
+    m_dict_projects = {
+        'title': 'menu.projects',
+        'url': url_for('projects'),
     }
+
+    # Catalog menu
+    m_dict_catalog = {
+        'title': 'menu.catalog',
+        'url': url_for('catalog'),
+        'menu_items': []
+    }
+
     # Part menu
     m_dict_part = {
         'title': 'menu.part',
@@ -117,10 +125,10 @@ with app.app_context():
         'url': url_for('settings'),
     }
 
-
     m_list = [
         m_dict_home,
-        m_dict_documents,
+        m_dict_projects,
+        m_dict_catalog,
         m_dict_part,
         m_dict_product,
         m_dict_drawing,
@@ -155,6 +163,8 @@ def render_menu(option: str, current_route: str = None):
 
     # For submenus, use URL-based matching
     m_dict = None
+    if option == 'catalog':
+        m_dict = m_dict_catalog
     if option == 'part':
         m_dict = m_dict_part
     if option == 'product':
@@ -163,7 +173,6 @@ def render_menu(option: str, current_route: str = None):
         m_dict = m_dict_drawing
     if option == 'tools':
         m_dict = m_dict_tools
-
     if m_dict:
         # Apply translations
         translated_menu = {

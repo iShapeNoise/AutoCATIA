@@ -13,3 +13,7 @@ from application.views.htmx import product_htmx
 from application.views.htmx import document_queries
 from application.views.htmx.drawing_htmx import load_pages
 from application.views.htmx.drawing_htmx import auto_drawings
+from application.views import projects
+from application.views.htmx import projects_htmx
+from application.views import catalog
+from application.views.htmx import catalog_htmx

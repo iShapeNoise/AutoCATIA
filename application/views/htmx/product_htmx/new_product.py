@@ -5,6 +5,7 @@ from application.pycatia_scripts.product.new_product import create_new_product
 from application.support.properties import update_user_defined_properties
 from application.support.documents import get_product_document
 
+
 @app.route(f'{htmx}/product/create_new', methods=['POST'])
 def htmx_create_new_product():
     try:

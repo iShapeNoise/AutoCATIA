@@ -76,6 +76,16 @@ def create_default_settings(userdata_path: Path):
             'enabled': True,
             'visibility_seconds': 2
         },
+        # Catalog settings
+        'catalog': {
+            'root_path': '',
+            'pattern': '',
+            'thumbnail_x': 120,
+            'thumbnail_y': 120,
+            'name_as_label': True,
+            'items_per_page': 24,
+            'exclude_directories': 'Materialkatalog, Verwaltung, Originale'
+        },
         # Add new checkbox defaults at root level
         'text_field_enabled': True,
         'gdt_enabled': False,
@@ -171,6 +181,22 @@ def load_settings():
     # Ensure notifications structure exists
     if 'notifications' not in settings_data:
         settings_data['notifications'] = {'enabled': False, 'visibility_seconds': 2}
+
+    # Ensure catalog structure exists (backfill for existing settings files)
+    catalog_defaults = {
+        'root_path': '',
+        'pattern': '',
+        'thumbnail_x': 120,
+        'thumbnail_y': 120,
+        'name_as_label': True,
+        'items_per_page': 24,
+        'exclude_directories': 'Materialkatalog, Verwaltung, Originale'
+    }
+    if 'catalog' not in settings_data:
+        settings_data['catalog'] = catalog_defaults
+    else:
+        for key, value in catalog_defaults.items():
+            settings_data['catalog'].setdefault(key, value)
 
     return settings_data
 

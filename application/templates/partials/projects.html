@@ -1,0 +1,87 @@
+<!-- {{ self._TemplateReference__context.name }} -->
+<div class="border border-secondary rounded p-3 mb-3 bg-dark bg-opacity-50">
+
+    <!-- 1. Saved projects dropdown -->
+    <div class="row mb-3">
+        <label for="project_select" class="form-label">
+            {{ lang_manager.t('pages.projects.saved', 'Saved Projects') }}
+        </label>
+        <select class="form-select" id="project_select" name="project_select"
+                onchange="fillProjectFields(this)">
+            <option value="">{{ lang_manager.t('pages.projects.select', 'Please choose a project') }}</option>
+            {% for name, data in projects.items() if name != '_active' %}
+                {% set path = data.path if data is mapping else data %}
+                <option value="{{ name }}" data-path="{{ path }}"
+                        {% if name == active_project %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- 2. Name (left) + Path (right) -->
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <label for="project_name" class="form-label">
+                {{ lang_manager.t('pages.projects.name', 'Name') }}
+            </label>
+            <input type="text" class="form-control" id="project_name" name="project_name">
+        </div>
+        <div class="col-md-8">
+            <label for="project_path" class="form-label">
+                {{ lang_manager.t('pages.projects.path', 'Path') }}
+            </label>
+            <input type="text" class="form-control" id="project_path" name="project_path">
+        </div>
+    </div>
+
+    <!-- 3. Buttons -->
+    <div class="row">
+        <div class="col-md-4">
+            <button type="button" class="btn btn-dark btn-sm border-white p-1 m-1 rounded-1 w-100"
+                    hx-post="/htmx/projects/add"
+                    hx-include="#project_name, #project_path"
+                    hx-target="#projects_result" hx-swap="innerHTML">
+                {{ lang_manager.t('pages.projects.add', 'Add') }}
+            </button>
+        </div>
+        <div class="col-md-4">
+            <button type="button" class="btn btn-dark btn-sm border-white p-1 m-1 rounded-1 w-100"
+                    hx-post="/htmx/projects/rename"
+                    hx-include="#project_select, #project_name, #project_path"
+                    hx-target="#projects_result" hx-swap="innerHTML">
+                {{ lang_manager.t('pages.projects.rename', 'Rename') }}
+            </button>
+        </div>
+        <div class="col-md-4">
+            <button type="button" class="btn btn-dark btn-sm border-white p-1 m-1 rounded-1 w-100"
+                    hx-post="/htmx/projects/delete"
+                    hx-include="#project_select"
+                    hx-target="#projects_result" hx-swap="innerHTML">
+                {{ lang_manager.t('pages.projects.delete', 'Delete') }}
+            </button>
+        </div>
+    </div>
+
+    <!-- Message placeholder -->
+    <div class="row mt-2">
+        <div class="col-12">
+            {% if message %}
+                <p class="alert alert-{{ 'success' if message_type == 'success' else 'danger' }} py-1 mb-0">{{ message }}</p>
+            {% else %}
+                <p class="mb-0">&nbsp;</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function fillProjectFields(select) {
+    const opt = select.options[select.selectedIndex];
+    document.getElementById('project_name').value = opt.value || '';
+    document.getElementById('project_path').value = opt.dataset.path || '';
+}
+// Pre-fill on load if a project is already selected (active project)
+document.addEventListener('DOMContentLoaded', function() {
+    const sel = document.getElementById('project_select');
+    if (sel && sel.value) fillProjectFields(sel);
+});
+</script>

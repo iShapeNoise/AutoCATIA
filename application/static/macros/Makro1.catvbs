@@ -1,0 +1,14 @@
+Sub CATMain()
+    Dim doc As Document
+    Dim sel As Selection
+    Dim part As Part
+    Set doc = CATIA.ActiveDocument
+    Set part = doc.Part
+    Set sel = doc.Selection
+    
+    sel.Clear
+    sel.Add part.Parameters.RootParameterSet.DirectParameters.Item("7004_BB_Trans_Y")
+    
+    CATIA.StartCommand "Neu anordnen"
+    ' Falls Dialog aufgeht → StartCommand funktioniert
+End Sub

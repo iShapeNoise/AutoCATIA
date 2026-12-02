@@ -78,6 +78,65 @@
               </div>
           </div>
 
+          <!-- Catalog Section -->
+          <div class="mt-4">
+              <h4 class="h5 text-white border-bottom border-white pb-1 mb-3">
+                  {{ lang_manager.t('pages.settings.catalog', 'Catalog') }}
+              </h4>
+              <div class="row">
+                  <div class="col-md-6">
+                      <div class="mb-3">
+                          <label for="catalog_root_path" class="form-label">{{ lang_manager.t('pages.settings.catalog_root_path', 'Catalog root path') }}</label>
+                          <input type="text" class="form-control rounded-0" id="catalog_root_path"
+                                 name="catalog_root_path"
+                                 value="{{ settings.get('catalog', {}).get('root_path', '') }}">
+                      </div>
+                      <div class="mb-3">
+                          <label for="catalog_pattern" class="form-label">{{ lang_manager.t('pages.settings.catalog_pattern', 'File pattern (e.g. 0000_)') }}</label>
+                          <input type="text" class="form-control rounded-0" id="catalog_pattern"
+                                 name="catalog_pattern"
+                                 value="{{ settings.get('catalog', {}).get('pattern', '') }}">
+                      </div>
+                      <div class="mb-3">
+                          <label for="catalog_exclude_directories" class="form-label">{{ lang_manager.t('pages.settings.catalog_exclude_directories', 'Exclude directories (separated by comma)') }}</label>
+                          <input type="text" class="form-control rounded-0" id="catalog_exclude_directories"
+                                 name="catalog_exclude_directories"
+                                 value="{{ settings.get('catalog', {}).get('exclude_directories', '') }}">
+                      </div>
+                  </div>
+                  <div class="col-md-6">
+                      <div class="row">
+                          <div class="col-md-6 mb-3">
+                              <label for="catalog_thumbnail_x" class="form-label">{{ lang_manager.t('pages.settings.catalog_thumbnail_x', 'Thumbnail width (px)') }}</label>
+                              <input type="number" class="form-control rounded-0" id="catalog_thumbnail_x"
+                                     name="catalog_thumbnail_x" min="32" max="512"
+                                     value="{{ settings.get('catalog', {}).get('thumbnail_x', 120) }}">
+                          </div>
+                          <div class="col-md-6 mb-3">
+                              <label for="catalog_thumbnail_y" class="form-label">{{ lang_manager.t('pages.settings.catalog_thumbnail_y', 'Thumbnail height (px)') }}</label>
+                              <input type="number" class="form-control rounded-0" id="catalog_thumbnail_y"
+                                     name="catalog_thumbnail_y" min="32" max="512"
+                                     value="{{ settings.get('catalog', {}).get('thumbnail_y', 120) }}">
+                          </div>
+                      </div>
+                      <div class="mb-3">
+                          <label for="catalog_items_per_page" class="form-label">{{ lang_manager.t('pages.settings.catalog_items_per_page', 'Items per page') }}</label>
+                          <input type="number" class="form-control rounded-0" id="catalog_items_per_page"
+                                 name="catalog_items_per_page" min="1" max="200"
+                                 value="{{ settings.get('catalog', {}).get('items_per_page', 24) }}">
+                      </div>
+                      <div class="form-check mb-3">
+                          <input class="form-check-input" type="checkbox" id="catalog_name_as_label"
+                                 name="catalog_name_as_label"
+                                 {% if settings.get('catalog', {}).get('name_as_label', true) %}checked{% endif %}>
+                          <label class="form-check-label" for="catalog_name_as_label">
+                              {{ lang_manager.t('pages.settings.catalog_name_as_label', 'Name as label') }}
+                          </label>
+                      </div>
+                  </div>
+              </div>
+          </div>
+
           <!-- Default Attributes Section -->
           <div class="mt-4">
               <h4 class="h5 text-white border-bottom border-white pb-1 mb-3">

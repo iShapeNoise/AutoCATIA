@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    {{ render_menu('catalog')|safe }}
+    <div class="container mt-3">
+        <div class="mt-3 border border-secondary rounded p-3 mb-3 bg-dark bg-opacity-50">
+
+            {% if warning %}
+                <div class="alert alert-warning">{{ warning }}</div>
+            {% endif %}
+
+            <!-- Search bar -->
+            <div class="row mb-3 align-items-end">
+                <div class="col">
+                    <label for="catalog_query" class="form-label">
+                        {{ lang_manager.t('pages.catalog.search', 'Search catalog...') }}
+                    </label>
+                    <input type="text" class="form-control" id="catalog_query" name="query"
+                           placeholder="{{ lang_manager.t('pages.catalog.search', 'Search catalog...') }}">
+                </div>
+                <div class="col-auto">
+                    <button type="button" class="btn btn-dark btn-sm border-white p-1 m-1 rounded-1"
+                            hx-post="/htmx/catalog/find"
+                            hx-target="#catalog_grid"
+                            hx-swap="innerHTML"
+                            hx-include="#catalog_query, #catalog_state">
+                        {{ lang_manager.t('pages.catalog.find', 'Find') }}
+                    </button>
+                </div>
+            </div>
+
+            <hr class="border-secondary">
+
+            <!-- Grid: directories + items -->
+            <div id="catalog_grid">
+                {% include 'partials/catalog_grid.html' %}
+            </div>
+
+            <hr class="border-secondary">
+
+            <!-- Target document + actions -->
+            <div class="row mt-3 align-items-end">
+                <div class="col">
+                    <label for="open_doc_select" class="form-label">
+                        {{ lang_manager.t('pages.catalog.open_documents', 'Open documents') }}
+                    </label>
+                    <select class="form-select" id="open_doc_select" name="open_doc">
+                        {% if open_docs %}
+                            {% if open_docs|length == 1 %}
+                                {% for doc in open_docs %}
+                                    <option value="{{ doc }}.CATProduct" selected>{{ doc }}</option>
+                                {% endfor %}
+                            {% else %}
+                                <option value="">Please choose a product</option>
+                                {% for doc in open_docs %}
+                                    <option value="{{ doc }}.CATProduct">{{ doc }}</option>
+                                {% endfor %}
+                            {% endif %}
+                        {% else %}
+                            <option value="">No product opened in CATIA</option>
+                        {% endif %}
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="button"
+                            class="btn btn-dark btn-sm border-white p-1 m-1 rounded-1"
+                            hx-post="/htmx/catalog/add_item"
+                            hx-include="#open_doc_select"
+                            hx-vals="js:{path: window._catalogSelected || ''}"
+                            hx-target="#catalog_action_result"
+                            hx-swap="innerHTML">
+                        {{ lang_manager.t('pages.catalog.add_item', 'Add item') }}
+                    </button>
+                    <button type="button"
+                            class="btn btn-dark btn-sm border-white p-1 m-1 rounded-1"
+                            hx-post="/htmx/catalog/edit_item"
+                            hx-include="#open_doc_select"
+                            hx-vals="js:{path: window._catalogSelected || ''}"
+                            hx-target="#catalog_action_result"
+                            hx-swap="innerHTML">
+                        {{ lang_manager.t('pages.catalog.edit_item', 'Edit item') }}
+                    </button>
+                </div>
+            </div>
+            <div id="catalog_action_result" class="mt-2"></div>
+        </div>
+    </div>
+
+    <!-- hidden state for folder navigation / pagination -->
+    <div id="catalog_state" class="d-none">
+        <input type="hidden" name="current_dir" value="{{ current_dir }}">
+        <input type="hidden" name="page" value="{{ page }}">
+    </div>
+
+    <script>
+        // Thumbnail selection highlight (delegated — survives HTMX swaps)
+        document.addEventListener('click', function (e) {
+            const card = e.target.closest('.catalog-item-card');
+            if (!card) return;
+            document.querySelectorAll('.catalog-item-card').forEach(c =>
+                c.classList.remove('border-primary', 'border-3'));
+            card.classList.add('border-primary', 'border-3');
+            window._catalogSelected = card.dataset.path;
+        });
+    </script>
+{% endblock %}

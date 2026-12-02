@@ -1,0 +1,37 @@
+<input type="hidden" id="cat_selected_part" value="{{ selected_part }}">
+
+<!-- 1. Set Name -->
+<div class="border border-secondary rounded p-2 mb-2">
+    <h6 class="text-white">1. {{ lang_manager.t('pages.part.cat_set_name', 'Set Name') }}</h6>
+    <input type="text" class="form-control" id="cat_name" value="{{ part_number }}">
+</div>
+
+{% for step in steps %}
+<div class="border border-secondary rounded p-2 mb-2">
+    <h6 class="text-white">{{ loop.index + 1 }}. {{ lang_manager.t(step.title_key, step.title) }}</h6>
+    {% if step.hint_before %}
+    <p class="text-warning small mb-2">
+        {{ lang_manager.t('pages.part.cat_hint', 'Hint: For the next steps, please select all bodies you want to prepare!') }}
+    </p>
+    {% endif %}
+    <button type="button" class="btn btn-dark btn-sm border-white"
+            onclick="runStep('{{ step.endpoint }}')">
+        {{ lang_manager.t(step.title_key, step.title) }}
+    </button>
+</div>
+{% endfor %}
+
+<div id="cat_result" class="mt-2"></div>
+
+<script>
+    function runStep(endpoint) {
+        htmx.ajax('POST', endpoint, {
+            target: '#cat_result',
+            swap: 'innerHTML',
+            values: {
+                'selected_part': document.getElementById('cat_selected_part').value,
+                'name': document.getElementById('cat_name').value
+            }
+        });
+    }
+</script>

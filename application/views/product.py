@@ -4,6 +4,7 @@ from application import app
 from application.support.properties import get_properties
 from application.support.documents import get_product_document
 from application.views.view_wrappers import catia_v5_required
+from application.pycatia_scripts.projects import get_active_project_path
 
 
 @app.route('/product')
@@ -12,6 +13,7 @@ def product():
     return render_template(
         'product.html',
     )
+
 
 @app.route('/product/new')
 @catia_v5_required
@@ -22,8 +24,10 @@ def product_new():
     return render_template(
         'product_new.html',
         default_properties=default_properties,
-        user_defined_properties=user_defined_properties
+        user_defined_properties=user_defined_properties,
+        active_project_path=get_active_project_path()
     )
+
 
 @app.route('/product/edit')
 @catia_v5_required

@@ -79,6 +79,18 @@ def settings():
             settings_data['notifications']['enabled'] = notifications_enabled
             settings_data['notifications']['visibility_seconds'] = visibility_seconds
 
+            # Handle catalog settings
+            if 'catalog' not in settings_data:
+                settings_data['catalog'] = {}
+
+            settings_data['catalog']['root_path'] = request.form.get('catalog_root_path', '').strip()
+            settings_data['catalog']['pattern'] = request.form.get('catalog_pattern', '').strip()
+            settings_data['catalog']['exclude_directories'] = request.form.get('catalog_exclude_directories', '').strip()
+            settings_data['catalog']['thumbnail_x'] = int(request.form.get('catalog_thumbnail_x', 120))
+            settings_data['catalog']['thumbnail_y'] = int(request.form.get('catalog_thumbnail_y', 120))
+            settings_data['catalog']['items_per_page'] = int(request.form.get('catalog_items_per_page', 24))
+            settings_data['catalog']['name_as_label'] = request.form.get('catalog_name_as_label') == 'on'
+
             # Handle default attributes
             if 'default_attributes' not in settings_data:
                 settings_data['default_attributes'] = {}
@@ -107,7 +119,7 @@ def settings():
 
             # Handle B.O.M. settings
             bom_columns = request.form.getlist('bom_columns')
-            settings_data['bom']['sheet_size'] = request.form.get('bom_sheet_size', 'A4')  
+            settings_data['bom']['sheet_size'] = request.form.get('bom_sheet_size', 'A4')
             settings_data['bom']['sheet_orientation'] = request.form.get('bom_sheet_orientation', 'portrait')
             if 'bom' not in settings_data:
                 settings_data['bom'] = {}

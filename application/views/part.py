@@ -3,6 +3,7 @@ from application.support.properties import get_properties
 from application import app
 from application.views.view_wrappers import catia_v5_required
 from application.support.properties import get_properties_with_titles
+from application.pycatia_scripts.projects import get_active_project_path
 
 
 @app.route('/part')
@@ -23,7 +24,8 @@ def part_new():
     return render_template(
         'part_new.html',
         default_properties=default_properties,
-        user_defined_properties=user_defined_properties
+        user_defined_properties=user_defined_properties,
+        active_project_path=get_active_project_path()
     )
 
 
@@ -49,6 +51,14 @@ def part_edit():
         selected_part=selected_part,
         default_properties=default_properties,
         user_defined_properties=user_defined_properties
+    )
+
+
+@app.route('/part/catalog_preparation')
+@catia_v5_required
+def part_catalog_preparation():
+    return render_template(
+        'part_catalog_preparation.html',
     )
 
 

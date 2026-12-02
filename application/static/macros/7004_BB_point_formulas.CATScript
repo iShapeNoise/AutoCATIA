@@ -1,0 +1,51 @@
+
+Sub CATMain()
+    On Error Resume Next
+    Dim partDoc
+    Set partDoc = CATIA.ActiveDocument
+    Dim part1
+    Set part1 = partDoc.Part
+    Dim params
+    Set params = part1.Parameters
+    Dim rels
+    Set rels = part1.Relations
+    Dim fso
+    Set fso = CreateObject("Scripting.FileSystemObject")
+    Dim log
+    Set log = fso.CreateTextFile("C:/Users/EWR/Jens/PyCatia/AutoCATIA/application/static/macros/7004_BB_point_formulas.log", True)
+
+    Dim axes
+    axes = Array("X", "Y", "Z")
+    Dim i
+    For i = 0 To 2
+        Dim targetPath, formulaName, body
+        targetPath = "7004_BB_GeoSet\7004_BB_Point\" & axes(i)
+        formulaName = "Formula.7004_BB_" & axes(i)
+        body = "`7004_BB_Trans_" & axes(i) & "`"
+
+        Dim target
+        Set target = params.Item(targetPath)
+        If Err.Number <> 0 Then
+            log.WriteLine "param " & targetPath & " not found: " & Err.Description
+            Err.Clear
+        Else
+            Dim formula1
+            Set formula1 = rels.CreateFormula(formulaName, "", target, body)
+            If Err.Number <> 0 Then
+                log.WriteLine "CreateFormula " & formulaName & " failed: " & Err.Description
+                Err.Clear
+            Else
+                formula1.Modify body
+                If Err.Number <> 0 Then
+                    log.WriteLine "Modify " & formulaName & " failed: " & Err.Description
+                    Err.Clear
+                End If
+            End If
+        End If
+    Next
+
+    part1.Update
+    partDoc.Save
+    log.WriteLine "done"
+    log.Close
+End Sub

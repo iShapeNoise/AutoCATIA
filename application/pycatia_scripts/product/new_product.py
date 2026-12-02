@@ -9,6 +9,7 @@ from application.pycatia_scripts.settings import product_template
 import os
 from pathlib import Path
 
+
 def check_product_number_exists(documents, output, product_number):
     """Check if product number already exists in open documents"""
     for i in range(documents.count):
@@ -17,6 +18,7 @@ def check_product_number_exists(documents, output, product_number):
             output['errors'].append(f"Product '{product_number}' already exists")
             return output
     return output
+
 
 def check_file_exists(project_path, product_number):
     """Check if file already exists on disk"""
@@ -69,7 +71,7 @@ def create_new_product(form: ImmutableMultiDict):
             try:
                 # Check if property already exists
                 user_ref_properties.item(prop_name)
-            except:
+            except Exception:
                 # Create property if it doesn't exist
                 user_ref_properties.create_string(prop_name, default_value)
 

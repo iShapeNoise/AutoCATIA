@@ -1,0 +1,64 @@
+
+Sub CATMain()
+    On Error Resume Next
+    Dim partDoc
+    Set partDoc = CATIA.ActiveDocument
+    Dim part1
+    Set part1 = partDoc.Part
+    Dim params
+    Set params = part1.Parameters
+    Dim rels
+    Set rels = part1.Relations
+    Dim fso
+    Set fso = CreateObject("Scripting.FileSystemObject")
+    Dim log
+    Set log = fso.CreateTextFile("C:/Users/EWR/Jens/PyCatia/AutoCATIA/application/static/macros/7004_BB_turns.log", True)
+
+    Dim axes
+    axes = Array("X", "Y", "Z")
+    Dim bi, ai
+    For bi = 1 To part1.Bodies.Count
+        Dim body
+        Set body = part1.Bodies.Item(bi)
+        For ai = 0 To 2
+            Dim turnName, formulaName, fbody
+            turnName = body.Name & "_Turn_" & axes(ai)
+            formulaName = "Formula.7004_BB_" & body.Name & "_" & axes(ai)
+            fbody = "`7004_BB_Rot_" & axes(ai) & "`"
+
+            Dim turn, angleParam
+            Set turn = body.Shapes.Item(turnName)
+            If Err.Number <> 0 Then
+                log.WriteLine "turn " & turnName & " not found: " & Err.Description
+                Err.Clear
+            Else
+                Set angleParam = Nothing
+                Set angleParam = turn.Angle
+                If angleParam Is Nothing Then Set angleParam = turn.AngleValue
+                If angleParam Is Nothing Then Set angleParam = turn.RotationAngle
+                Err.Clear
+                If angleParam Is Nothing Then
+                    log.WriteLine "no angle param on " & turnName
+                Else
+                    Dim formula1
+                    Set formula1 = rels.CreateFormula(formulaName, "", angleParam, fbody)
+                    If Err.Number <> 0 Then
+                        log.WriteLine "CreateFormula " & formulaName & " failed: " & Err.Description
+                        Err.Clear
+                    Else
+                        formula1.Modify fbody
+                        If Err.Number <> 0 Then
+                            log.WriteLine "Modify " & formulaName & " failed: " & Err.Description
+                            Err.Clear
+                        End If
+                    End If
+                End If
+            End If
+        Next
+    Next
+
+    part1.Update
+    partDoc.Save
+    log.WriteLine "done"
+    log.Close
+End Sub

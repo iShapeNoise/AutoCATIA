@@ -1,0 +1,73 @@
+
+Sub CATMain()
+    Dim partDoc
+    Set partDoc = CATIA.ActiveDocument
+    Dim part1
+    Set part1 = partDoc.Part
+    Dim hsf
+    Set hsf = part1.HybridShapeFactory
+    Dim gs
+    Set gs = part1.HybridBodies.Item("7004_BB_GeoSet")
+    Dim pt
+    Set pt = gs.HybridShapes.Item("7004_BB_Point")
+    Dim refPt
+    Set refPt = part1.CreateReferenceFromObject(pt)
+
+    ' one translate per axis, direction set via Direction property
+    Dim dirX, dirY, dirZ
+    Set dirX = hsf.AddNewDirectionByCoord(1.0, 0.0, 0.0)
+    Set dirY = hsf.AddNewDirectionByCoord(0.0, 1.0, 0.0)
+    Set dirZ = hsf.AddNewDirectionByCoord(0.0, 0.0, 1.0)
+
+    Dim trX, trY, trZ
+    Set trX = hsf.AddNewTranslate(refPt)
+    trX.Name = "7004_BB_Translate_X"
+    trX.Direction = dirX
+    gs.AppendHybridShape trX
+
+    Set trY = hsf.AddNewTranslate(refPt)
+    trY.Name = "7004_BB_Translate_Y"
+    trY.Direction = dirY
+    gs.AppendHybridShape trY
+
+    Set trZ = hsf.AddNewTranslate(refPt)
+    trZ.Name = "7004_BB_Translate_Z"
+    trZ.Direction = dirZ
+    gs.AppendHybridShape trZ
+
+    part1.Update
+
+    ' dump translate members to find the distance parameter
+    Dim msg
+    msg = "trX members: "
+    Dim m
+    For Each m In trX.Parameters
+        msg = msg & m.Name & " | "
+    Next
+    MsgBox msg
+
+    ' bind each translate's distance to Trans_X/Y/Z
+    Dim params, rels
+    Set params = part1.Parameters
+    Set rels = part1.Relations
+
+    On Error Resume Next
+    Dim pX, pY, pZ
+    Set pX = trX.Distance
+    If pX Is Nothing Then Set pX = trX.Length
+    Set pY = trY.Distance
+    If pY Is Nothing Then Set pY = trY.Length
+    Set pZ = trZ.Distance
+    If pZ Is Nothing Then Set pZ = trZ.Length
+    On Error GoTo 0
+
+    If pX Is Nothing Or pY Is Nothing Or pZ Is Nothing Then
+        MsgBox "Distance/Length member not found on translate - check param dump"
+    Else
+        rels.CreateFormula "Formula.7004_BB_Trans_X", "", pX, "`7004_BB_Trans_X`"
+        rels.CreateFormula "Formula.7004_BB_Trans_Y", "", pY, "`7004_BB_Trans_Y`"
+        rels.CreateFormula "Formula.7004_BB_Trans_Z", "", pZ, "`7004_BB_Trans_Z`"
+        part1.Update
+        MsgBox "Formulas created"
+    End If
+End Sub

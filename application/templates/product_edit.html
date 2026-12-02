@@ -9,7 +9,6 @@
             <div class="row">
                 <label for="product_select" class="form-label">Select Product</label>
                 <div class="mb-3 col-md-10">
-
                     <select class="form-select" id="product_select" name="selected_product">
                         {% if open_products %}
                             {% if open_products|length == 1 %}
@@ -31,7 +30,8 @@
                     <button type="button" class="btn btn-dark btn-sm border-white p-1 m-1 rounded-1" onclick="loadProductProperties()">Load</button>
                 </div>
             </div>
-            <!-- Part Properties Section -->
+
+            <!-- Product Properties Section -->
             <div class="row mt-3">
                 <div class="col-12">
                     <h4 class="text-white border-bottom border-white pb-1 mb-3">Product Properties</h4>
@@ -49,9 +49,18 @@
                 </div>
             </div>
 
+            <!-- Documents Section -->
+            <div class="row mt-3">
+                <div class="col-12">
+                    <h4 class="text-white border-bottom border-white pb-1 mb-3">{{ lang_manager.t('pages.product.documents.title', 'Documents') }}</h4>
+                    <div id="product_documents_result">
+                        <p class="text-white">{{ lang_manager.t('pages.product.please_choose_product', 'Please choose a product') }}</p>
+                    </div>
+                </div>
+            </div>
+
             <!-- Product Tools Section -->
             <div class="mb-4 mt-3">
-                <!-- Reorder Tree Section -->
                 <h4 class="text-white border-bottom border-white pb-1 mb-3">{{ lang_manager.t('pages.product.reorder_product_tree', 'Reorder Tree') }}</h4>
                 <div class="row">
                     <div class="col-12">
@@ -75,10 +84,8 @@
     </div>
 
     <script>
-        // Validate product selection before executing operations
         function validateProductSelection() {
             const selectedProduct = document.getElementById('product_select').value;
-
             if (!selectedProduct || selectedProduct === "No product opened in CATIA") {
                 alert('Please select a product before performing this operation.');
                 return false;
@@ -86,79 +93,54 @@
             return true;
         }
 
-        // Load product properties function
+        window.choosePath = function(inputId) {
+            fetch('/htmx/browse_directory')
+                .then(r => r.text())
+                .then(p => { if (p) document.getElementById(inputId).value = p; });
+        };
+
         window.loadProductProperties = function() {
+            console.log('=== DEBUG: Load clicked ===');
             if (!validateProductSelection()) {
+                console.log('=== DEBUG: validation failed ===');
                 return;
             }
 
             const selectedProduct = document.getElementById('product_select').value;
-            console.log('Loading properties for product:', selectedProduct);
+            console.log('=== DEBUG: product:', selectedProduct);
+            console.log('=== DEBUG: docs target exists:', !!document.getElementById('product_documents_result'));
 
-            // Create form data
-            const formData = new FormData();
-            formData.append('selected_product', selectedProduct);
-
-            // Use HTMX to load properties
             htmx.ajax('POST', '/htmx/product/load_properties', {
                 target: '#product_properties_result',
                 swap: 'innerHTML',
                 values: { 'selected_product': selectedProduct }
             });
+
+            htmx.ajax('POST', '/htmx/product/load_documents', {
+                target: '#product_documents_result',
+                swap: 'innerHTML',
+                values: { 'selected_product': selectedProduct }
+            });
+            console.log('=== DEBUG: both requests fired ===');
         };
 
-        // Add validation to all forms
+        document.body.addEventListener('htmx:responseError', function(e) {
+            console.error('=== DEBUG: HTMX error ===', e.detail.xhr.status, e.detail.requestConfig.path);
+        });
+
         document.addEventListener('DOMContentLoaded', function() {
-            // Add validation to reorder tree form
             const reorderForm = document.querySelector('#reorder_tree form');
             if (reorderForm) {
                 reorderForm.addEventListener('submit', function(e) {
-                    if (!validateProductSelection()) {
-                        e.preventDefault();
-                        return false;
-                    }
+                    if (!validateProductSelection()) { e.preventDefault(); return false; }
                 });
             }
-
-            // Add validation to renumber instances form
             const renumberForm = document.querySelector('#renumber_instances form');
             if (renumberForm) {
                 renumberForm.addEventListener('submit', function(e) {
-                    if (!validateProductSelection()) {
-                        e.preventDefault();
-                        return false;
-                    }
-                });
-            }
-
-            // Add validation to product properties form
-            const propertiesForm = document.querySelector('#product_properties form');
-            if (propertiesForm) {
-                propertiesForm.addEventListener('submit', function(e) {
-                    if (!validateProductSelection()) {
-                        e.preventDefault();
-                        return false;
-                    }
+                    if (!validateProductSelection()) { e.preventDefault(); return false; }
                 });
             }
         });
-        window.loadPartProperties = function() {
-            const selectedPart = document.getElementById('part_select').value;
-            if (!selectedPart) {
-                alert('Please select a part first.');  
-                return;
-            }
-
-            // Create form data
-            const formData = new FormData();
-            formData.append('selected_part', selectedPart);
-
-            // Make HTMX request
-            htmx.ajax('POST', '/htmx/product/load_part_properties', {
-                target: '#product_properties_result',
-                swap: 'innerHTML',
-                values: formData
-            });
-        };
     </script>
 {% endblock %}

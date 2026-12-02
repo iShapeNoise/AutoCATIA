@@ -1,0 +1,44 @@
+<!-- {{ self._TemplateReference__context.name }} -->
+{% if errors %}
+    {% for e in errors %}<p class="alert alert-danger">{{ e }}</p>{% endfor %}
+{% endif %}
+<form id="product_documents_form"
+      hx-post="/htmx/product/save_documents"
+      hx-target="#product_documents_result"
+      hx-swap="innerHTML">
+    <input type="hidden" name="selected_product" value="{{ selected_product }}">
+    <div class="row mb-1 text-white">
+        <div class="col-sm-4">{{ lang_manager.t('pages.product.documents.filename', 'Filename') }}</div>
+        <div class="col-sm-6">{{ lang_manager.t('pages.product.documents.path', 'Path') }}</div>
+        <div class="col-sm-1">{{ lang_manager.t('pages.product.documents.saved', 'Saved') }}</div>
+        <div class="col-sm-1">{{ lang_manager.t('pages.product.documents.save', 'Save') }}</div>
+    </div>
+    {% for d in documents %}
+    <div class="row pb-1 text-white align-items-center">
+        <div class="col-sm-4 text-truncate" title="{{ d.filename }}">{{ d.filename }}</div>
+        <div class="col-sm-5">
+            <input class="form-control form-control-sm" type="text"
+                   id="path_{{ loop.index }}" name="path_{{ d.filename }}"
+                   value="{{ d.path }}">
+        </div>
+        <div class="col-sm-1">
+            <button type="button" class="btn btn-dark btn-sm border-white rounded-1"
+                    onclick="choosePath('path_{{ loop.index }}')">…</button>
+        </div>
+        <div class="col-sm-1 align-content-center">{{ d.saved }}</div>
+        <div class="col-sm-1 align-content-center">
+            <input class="form-check-input" type="checkbox" name="save_doc" value="{{ d.filename }}">
+        </div>
+    </div>
+    {% endfor %}
+    <div class="row mt-2">
+        <div class="col-12">
+            <button type="submit" name="save_selected" value="1" class="btn btn-dark btn-sm border-white p-1 m-1 rounded-1">
+                {{ lang_manager.t('pages.product.documents.save', 'Save') }}
+            </button>
+            <button type="submit" name="save_all" value="1" class="btn btn-dark btn-sm border-white p-1 m-1 rounded-1">
+                {{ lang_manager.t('pages.product.documents.save_all', 'Save All') }}
+            </button>
+        </div>
+    </div>
+</form>
